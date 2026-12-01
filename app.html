@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Godness Team — Библиотека</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0f1014;
+    --surface: #171920;
+    --surface-2: #1f222c;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f1f3f7;
+    --muted: #9aa0ae;
+    --accent: #4c8bf5;
+    --accent-hover: #639bff;
+    --green: #38b873;
+    --amber: #e6a23c;
+    --red: #e55353;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  img { -webkit-user-drag: none; user-drag: none; }
+  [hidden] { display: none !important; }
+
+  /* ===== Topbar ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(15, 16, 20, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(76, 139, 245, 0.18);
+    color: var(--accent-hover);
+  }
+  .search-wrap {
+    flex: 1;
+    position: relative;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 8px 12px 8px 34px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  /* ===== Filters ===== */
+  .filters-bar {
+    padding: 10px 14px 4px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filters-bar::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ===== Catalog Grid ===== */
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 14px 40px;
+  }
+  .section-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (min-width: 560px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 820px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 1040px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+  .card {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .cover-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  @media (hover: hover) {
+    .card:hover .cover-box {
+      transform: scale(1.035);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+  }
+  .cover-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cover-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: linear-gradient(145deg, #1b1e29, #12141b);
+  }
+  .status-pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: rgba(15, 16, 20, 0.78);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    max-width: calc(100% - 16px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .status-pill.ongoing { color: #7ee2a8; }
+  .status-pill.completed { color: #7db4ff; }
+  .status-pill.paused { color: #f6c46f; }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ===== Desktop Hover Info Popup (RanobeLib style) ===== */
+  .hover-popup {
+    position: fixed;
+    z-index: 200;
+    width: 340px;
+    background: #1b1d25;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+    padding: 14px;
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .15s ease, transform .15s ease;
+  }
+  .hover-popup.visible { opacity: 1; transform: translateY(0); }
+  .hp-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
+  .hp-orig { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .hp-meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin: 12px 0;
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .hp-meta-label { font-size: 10px; color: var(--muted); }
+  .hp-meta-val { font-size: 12px; font-weight: 600; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hp-desc {
+    font-size: 12px;
+    color: #cfd4df;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .hp-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .hp-tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: #d6dbe6;
+  }
+  .hp-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ===== Title Detail View ===== */
+  .detail-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding-bottom: 48px;
+  }
+  .banner-box {
+    position: relative;
+    width: 100%;
+    height: 185px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1d2336, #12141c);
+  }
+  @media (min-width: 720px) { .banner-box { height: 260px; border-radius: 0 0 18px 18px; } }
+  .banner-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .banner-gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15,16,20,0.18) 0%, rgba(15,16,20,0.92) 100%);
+  }
+  .back-btn-inline {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    background: rgba(15, 16, 20, 0.72);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .detail-header {
+    padding: 0 14px;
+    margin-top: -64px;
+    position: relative;
+    z-index: 3;
+    display: flex;
+    gap: 14px;
+    align-items: flex-end;
+  }
+  .detail-cover {
+    width: 112px;
+    flex: 0 0 112px;
+    aspect-ratio: 2 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 2px solid var(--bg);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    position: relative;
+    cursor: pointer;
+  }
+  @media (min-width: 720px) {
+    .detail-cover { width: 155px; flex: 0 0 155px; }
+  }
+  .detail-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .covers-count-badge {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    background: rgba(15, 16, 20, 0.82);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .detail-head-info { flex: 1; min-width: 0; padding-bottom: 4px; }
+  .detail-title { font-size: 19px; font-weight: 700; line-height: 1.25; }
+  @media (min-width: 720px) { .detail-title { font-size: 24px; } }
+  .detail-orig { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .detail-actions {
+    padding: 14px 14px 0;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    flex: 1;
+    min-width: 180px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 11px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-primary:active { opacity: 0.85; }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 16px 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+
+  .tab-pane { padding: 14px; }
+
+  /* Info pane */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 600px) { .meta-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .meta-item-label { font-size: 11px; color: var(--muted); }
+  .meta-item-val { font-size: 13px; font-weight: 600; margin-top: 2px; }
+
+  .desc-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #dcdfe8;
+    white-space: pre-line;
+    margin-bottom: 14px;
+  }
+  .tags-section-title { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+  .tags-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tag-pill {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: #d6dbe6;
+  }
+  .tag-pill.genre { background: rgba(76, 139, 245, 0.14); border-color: rgba(76, 139, 245, 0.3); color: #a7c8ff; }
+
+  /* Chapters pane */
+  .chapters-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .vol-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .vol-pills::-webkit-scrollbar { display: none; }
+
+  .chapter-list { display: flex; flex-direction: column; gap: 6px; }
+  .chapter-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .chapter-row:active { background: var(--surface-2); }
+  .chapter-row.is-read { opacity: 0.62; }
+  .ch-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex: 0 0 22px;
+    cursor: pointer;
+  }
+  .ch-main { flex: 1; min-width: 0; }
+  .ch-vol { font-size: 11px; color: var(--muted); }
+  .ch-name { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ch-arrow { color: var(--muted); font-size: 14px; }
+
+  /* ===== Modals (Gallery & Subscription Lock) ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-card {
+    width: min(520px, 100%);
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .modal-title { font-size: 16px; font-weight: 700; }
+  .modal-close {
+    background: var(--surface-2);
+    border: none;
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (min-width: 500px) { .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .gallery-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .gallery-item img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    display: block;
+  }
+  .gallery-caption {
+    padding: 6px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    color: #d6dbe6;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(0, 0, 0, 0.94);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    gap: 10px;
+  }
+  .lightbox img {
+    max-width: 94vw;
+    max-height: 82vh;
+    border-radius: 10px;
+    object-fit: contain;
+  }
+  .lightbox-caption { font-size: 13px; color: #ddd; }
+
+  /* Center State (Loader / Error / Lock) */
+  .center-screen {
+    min-height: 75vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 12px;
+  }
+  .center-icon { font-size: 44px; }
+  .center-title { font-size: 18px; font-weight: 700; }
+  .center-desc { font-size: 14px; color: var(--muted); max-width: 340px; }
+  .spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid rgba(255,255,255,0.12);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 500;
+    background: #232734;
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+  }
+</style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar" id="topbar" hidden>
+    <div class="brand" id="brand-btn">
+      <span>Godness Team</span>
+      <span class="brand-badge">LN</span>
+    </div>
+    <div class="search-wrap" id="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="search-input" class="search-input" type="search" placeholder="Поиск по тайтлам...">
+    </div>
+  </header>
+
+  <!-- Loader -->
+  <main id="screen-loader" class="center-screen">
+    <div class="spinner"></div>
+    <div class="center-desc">Загрузка библиотеки...</div>
+  </main>
+
+  <!-- Subscription Lock -->
+  <main id="screen-lock" class="center-screen" hidden>
+    <div class="center-icon">🔒</div>
+    <div class="center-title">Доступ к библиотеке</div>
+    <div class="center-desc">Библиотека и читалка доступны подписчикам официального канала Godness Team.</div>
+    <button id="lock-sub-btn" class="btn-primary" style="flex:none;width:240px;">📢 Подписаться на канал</button>
+    <button id="lock-check-btn" class="btn-secondary" style="width:240px;">✅ Проверить подписку</button>
+  </main>
+
+  <!-- Error Screen -->
+  <main id="screen-error" class="center-screen" hidden>
+    <div class="center-icon">⚠️</div>
+    <div class="center-title" id="err-title">Ошибка соединения</div>
+    <div class="center-desc" id="err-desc">Не удалось подключиться к серверу бота.</div>
+    <button id="err-retry-btn" class="btn-primary" style="flex:none;width:200px;">🔄 Повторить</button>
+  </main>
+
+  <!-- Catalog View -->
+  <section id="view-catalog" hidden>
+    <div class="filters-bar" id="status-filters"></div>
+    <div class="container">
+      <div class="section-meta">
+        <span id="catalog-count">Загрузка...</span>
+        <span>Нажмите на тайтл для просмотра</span>
+      </div>
+      <div class="grid" id="catalog-grid"></div>
+    </div>
+  </section>
+
+  <!-- Title Detail View -->
+  <section id="view-detail" class="detail-wrap" hidden>
+    <div class="banner-box">
+      <button class="back-btn-inline" id="detail-back-btn">← Каталог</button>
+      <img id="detail-banner-img" src="" alt="" hidden>
+      <div class="banner-gradient"></div>
+    </div>
+
+    <div class="detail-header">
+      <div class="detail-cover" id="detail-cover-box" title="Нажмите, чтобы посмотреть все обложки">
+        <img id="detail-cover-img" src="" alt="" hidden>
+        <div id="detail-cover-ph" class="cover-placeholder" hidden>Нет обложки</div>
+        <span class="covers-count-badge" id="detail-covers-badge" hidden></span>
+      </div>
+      <div class="detail-head-info">
+        <h1 class="detail-title" id="detail-title"></h1>
+        <div class="detail-orig" id="detail-orig"></div>
+      </div>
+    </div>
+
+    <div class="detail-actions">
+      <button class="btn-primary" id="detail-read-btn">📖 Начать читать</button>
+      <button class="btn-secondary" id="detail-gallery-btn" hidden>🖼 Все обложки</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="about">О тайтле</button>
+      <button class="tab-btn" data-tab="chapters">Главы <span id="tab-ch-count"></span></button>
+    </div>
+
+    <div class="tab-pane" id="pane-about">
+      <div class="meta-grid" id="detail-meta-grid"></div>
+      <div class="desc-box" id="detail-desc"></div>
+      <div id="detail-genres-wrap" hidden>
+        <div class="tags-section-title">Жанры</div>
+        <div class="tags-list" id="detail-genres"></div>
+      </div>
+      <div id="detail-tags-wrap" hidden>
+        <div class="tags-section-title">Теги</div>
+        <div class="tags-list" id="detail-tags"></div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="pane-chapters" hidden>
+      <div class="vol-pills" id="vol-pills"></div>
+      <div class="chapters-toolbar">
+        <span style="font-size:12px;color:var(--muted)" id="ch-progress-label"></span>
+        <button class="btn-secondary" style="padding:6px 10px;font-size:12px;" id="ch-sort-btn">↕ Сначала старые</button>
+      </div>
+      <div class="chapter-list" id="chapter-list"></div>
+    </div>
+  </section>
+
+  <!-- Desktop Hover Popup -->
+  <div id="hover-popup" class="hover-popup" hidden></div>
+
+  <!-- Cover Gallery Modal -->
+  <div id="gallery-modal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="gallery-title">Обложки томов</div>
+        <button class="modal-close" id="gallery-close">×</button>
+      </div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox" hidden>
+    <img id="lightbox-img" src="" alt="">
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <!-- Subscription Modal (on chapter click if unsubscribed) -->
+  <div id="sub-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" style="text-align:center;">
+      <div style="font-size:40px;margin-bottom:8px;">🔒</div>
+      <div class="modal-title" style="margin-bottom:8px;">Подписка не найдена</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">
+        Вы отписались от канала Godness Team. Подпишитесь снова, чтобы открыть главу.
+      </div>
+      <button id="sub-modal-go" class="btn-primary" style="width:100%;margin-bottom:8px;">📢 Подписаться на канал</button>
+      <button id="sub-modal-check" class="btn-secondary" style="width:100%;">✅ Я подписался</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    try { tg.setHeaderColor('#0f1014'); tg.setBackgroundColor('#0f1014'); } catch (_) {}
+  }
+
+  // API URL из ?api=... (сохраняем в sessionStorage для возврата из читалки)
+  const urlParams = new URLSearchParams(window.location.search);
+  let API_BASE = urlParams.get('api') || sessionStorage.getItem('gt_api_base') || '';
+  if (API_BASE) {
+    API_BASE = API_BASE.replace(/\/+$/, '');
+    sessionStorage.setItem('gt_api_base', API_BASE);
+  }
+
+  const INIT_DATA = (tg && tg.initData) ? tg.initData : '';
+
+  // State
+  let catalog = [];
+  let channelUrl = 'https://t.me/AngelNextDoor_LN';
+  let activeStatusFilter = 'all';
+  let searchQuery = '';
+  let currentTitle = null;
+  let currentVolFilter = 'all';
+  let sortDesc = false;
+  let pendingChapterId = null;
+
+  // DOM
+  const $topbar = document.getElementById('topbar');
+  const $searchWrap = document.getElementById('search-wrap');
+  const $searchInput = document.getElementById('search-input');
+  const $loader = document.getElementById('screen-loader');
+  const $lock = document.getElementById('screen-lock');
+  const $error = document.getElementById('screen-error');
+  const $viewCatalog = document.getElementById('view-catalog');
+  const $viewDetail = document.getElementById('view-detail');
+  const $grid = document.getElementById('catalog-grid');
+  const $statusFilters = document.getElementById('status-filters');
+  const $hoverPopup = document.getElementById('hover-popup');
+  const $galleryModal = document.getElementById('gallery-modal');
+  const $lightbox = document.getElementById('lightbox');
+  const $subModal = document.getElementById('sub-modal');
+  const $toast = document.getElementById('toast');
+
+  function showToast(msg) {
+    $toast.textContent = msg;
+    $toast.hidden = false;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { $toast.hidden = true; }, 2600);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+
+  async function apiFetch(path, method = 'GET') {
+    if (!API_BASE) throw new Error('Не передан адрес сервера API. Откройте приложение заново из бота.');
+    const resp = await fetch(API_BASE + path, {
+      method,
+      headers: {
+        'X-Telegram-Init-Data': INIT_DATA
+      }
+    });
+    const data = await resp.json().catch(() => ({}));
+    return { status: resp.status, data };
+  }
+
+  function showScreen(name) {
+    $loader.hidden = name !== 'loader';
+    $lock.hidden = name !== 'lock';
+    $error.hidden = name !== 'error';
+    $viewCatalog.hidden = name !== 'catalog';
+    $viewDetail.hidden = name !== 'detail';
+    $topbar.hidden = !(name === 'catalog');
+    hideHoverPopup();
+
+    if (tg && tg.BackButton) {
+      if (name === 'detail') {
+        tg.BackButton.show();
+      } else {
+        tg.BackButton.hide();
+      }
+    }
+  }
+
+  if (tg && tg.BackButton) {
+    tg.BackButton.onClick(() => {
+      if (!$lightbox.hidden) { $lightbox.hidden = true; return; }
+      if (!$galleryModal.hidden) { $galleryModal.hidden = true; return; }
+      if (!$subModal.hidden) { $subModal.hidden = true; return; }
+      if (!$viewDetail.hidden) {
+        currentTitle = null;
+        sessionStorage.removeItem('gt_open_title_id');
+        showScreen('catalog');
+        return;
+      }
+      tg.close();
+    });
+  }
+
+  function openChannel() {
+    if (tg && tg.openTelegramLink) {
+      tg.openTelegramLink(channelUrl);
+    } else {
+      window.open(channelUrl, '_blank');
+    }
+  }
+
+  // ===== Load Catalog =====
+  async function loadCatalog() {
+    showScreen('loader');
+    try {
+      const { status, data } = await apiFetch('/api/catalog');
+      if (status === 401) {
+        document.getElementById('err-title').textContent = 'Откройте через Telegram';
+        document.getElementById('err-desc').textContent = data.error || 'Для доступа откройте библиотеку через кнопку в боте.';
+        showScreen('error');
+        return;
+      }
+      if (data.channel_url) channelUrl = data.channel_url;
+      if (!data.subscribed) {
+        showScreen('lock');
+        return;
+      }
+      catalog = data.titles || [];
+      renderStatusFilters();
+      renderCatalog();
+
+      // Если возвращаемся из читалки — сразу открываем тот же тайтл
+      const savedTid = sessionStorage.getItem('gt_open_title_id');
+      if (savedTid) {
+        const found = catalog.find(t => String(t.id) === savedTid);
+        if (found) {
+          openTitleDetail(found, true);
+          return;
+        }
+      }
+      showScreen('catalog');
+    } catch (e) {
+      document.getElementById('err-title').textContent = 'Нет связи с сервером';
+      document.getElementById('err-desc').textContent = e.message || 'Попробуйте открыть бота заново и нажать /start.';
+      showScreen('error');
+    }
+  }
+
+  function statusClass(st) {
+    const s = (st || '').toLowerCase();
+    if (s.includes('онгоинг') || s.includes('перевод')) return 'ongoing';
+    if (s.includes('заверш')) return 'completed';
+    if (s.includes('приостан') || s.includes('заморож')) return 'paused';
+    return '';
+  }
+
+  function renderStatusFilters() {
+    const statuses = new Set();
+    catalog.forEach(t => { if (t.status) statuses.add(t.status); });
+    const items = ['all', ...Array.from(statuses)];
+    $statusFilters.innerHTML = '';
+    items.forEach(st => {
+      const btn = document.createElement('button');
+      btn.className = 'chip' + (activeStatusFilter === st ? ' active' : '');
+      btn.textContent = st === 'all' ? 'Все' : st;
+      btn.onclick = () => {
+        activeStatusFilter = st;
+        renderStatusFilters();
+        renderCatalog();
+      };
+      $statusFilters.appendChild(btn);
+    });
+  }
+
+  function renderCatalog() {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = catalog.filter(t => {
+      if (activeStatusFilter !== 'all' && t.status !== activeStatusFilter) return false;
+      if (!q) return true;
+      return (t.name || '').toLowerCase().includes(q)
+        || (t.original_name || '').toLowerCase().includes(q)
+        || (t.genres || []).some(g => g.toLowerCase().includes(q))
+        || (t.tags || []).some(g => g.toLowerCase().includes(q));
+    });
+
+    document.getElementById('catalog-count').textContent = `Тайтлов: ${filtered.length}`;
+    $grid.innerHTML = '';
+
+    filtered.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const coverHtml = t.cover
+        ? `<img src="${escapeHtml(t.cover)}" alt="${escapeHtml(t.name)}" loading="lazy">`
+        : `<div class="cover-placeholder">${escapeHtml(t.name)}</div>`;
+
+      const statusHtml = t.status
+        ? `<span class="status-pill ${statusClass(t.status)}">${escapeHtml(t.status)}</span>`
+        : '';
+
+      card.innerHTML = `
+        <div class="cover-box">
+          ${coverHtml}
+          ${statusHtml}
+        </div>
+        <div class="card-title">${escapeHtml(t.name)}</div>
+        <div class="card-sub">Томов: ${t.volumes_count} · Глав: ${t.chapters_count}</div>
+      `;
+
+      card.addEventListener('click', () => openTitleDetail(t));
+
+      // Desktop hover popup
+      card.addEventListener('mouseenter', () => {
+        if (window.matchMedia('(hover: hover)').matches && window.innerWidth >= 720) {
+          showHoverPopup(card, t);
+        }
+      });
+      card.addEventListener('mouseleave', () => {
+        scheduleHideHoverPopup();
+      });
+
+      $grid.appendChild(card);
+    });
+  }
+
+  // ===== Hover Popup =====
+  let hidePopupTimer = null;
+  function showHoverPopup(cardEl, t) {
+    clearTimeout(hidePopupTimer);
+    const rect = cardEl.getBoundingClientRect();
+    const allTags = [...(t.genres || []), ...(t.tags || [])];
+    const shownTags = allTags.slice(0, 6);
+    const extraCount = allTags.length - shownTags.length;
+
+    $hoverPopup.innerHTML = `
+      <div class="hp-title">${escapeHtml(t.name)}</div>
+      ${t.original_name ? `<div class="hp-orig">${escapeHtml(t.original_name)}</div>` : ''}
+      <div class="hp-meta">
+        <div><div class="hp-meta-label">Статус</div><div class="hp-meta-val">${escapeHtml(t.status || '—')}</div></div>
+        <div><div class="hp-meta-label">Перевод</div><div class="hp-meta-val">${escapeHtml(t.translation_status || '—')}</div></div>
+        <div><div class="hp-meta-label">Томов</div><div class="hp-meta-val">${t.volumes_count}</div></div>
+        <div><div class="hp-meta-label">Глав</div><div class="hp-meta-val">${t.chapters_count}</div></div>
+      </div>
+      ${t.description ? `<div class="hp-desc">${escapeHtml(t.description)}</div>` : ''}
+      ${shownTags.length ? `<div class="hp-tags">${shownTags.map(g => `<span class="hp-tag">${escapeHtml(g)}</span>`).join('')}${extraCount > 0 ? `<span class="hp-tag">+ещё ${extraCount}</span>` : ''}</div>` : ''}
+      <button class="hp-btn">Открыть тайтл</button>
+    `;
+    $hoverPopup.querySelector('.hp-btn').onclick = () => {
+      hideHoverPopup();
+      openTitleDetail(t);
+    };
+
+    $hoverPopup.hidden = false;
+    const popW = 340;
+    const popH = $hoverPopup.offsetHeight || 280;
+    let left = rect.right + 12;
+    if (left + popW > window.innerWidth - 12) {
+      left = Math.max(12, rect.left - popW - 12);
+    }
+    let top = rect.top;
+    if (top + popH > window.innerHeight - 12) {
+      top = Math.max(12, window.innerHeight - popH - 12);
+    }
+    $hoverPopup.style.left = left + 'px';
+    $hoverPopup.style.top = top + 'px';
+    requestAnimationFrame(() => $hoverPopup.classList.add('visible'));
+  }
+
+  function scheduleHideHoverPopup() {
+    clearTimeout(hidePopupTimer);
+    hidePopupTimer = setTimeout(hideHoverPopup, 180);
+  }
+  function hideHoverPopup() {
+    $hoverPopup.classList.remove('visible');
+    $hoverPopup.hidden = true;
+  }
+  $hoverPopup.addEventListener('mouseenter', () => clearTimeout(hidePopupTimer));
+  $hoverPopup.addEventListener('mouseleave', () => scheduleHideHoverPopup());
+
+  // ===== Title Detail =====
+  function openTitleDetail(t, silentClick = false) {
+    currentTitle = t;
+    currentVolFilter = 'all';
+    sessionStorage.setItem('gt_open_title_id', String(t.id));
+
+    if (!silentClick) {
+      apiFetch(`/api/title_click/${t.id}`, 'POST').catch(() => {});
+    }
+
+    // Banner
+    const $bannerImg = document.getElementById('detail-banner-img');
+    if (t.banner) {
+      $bannerImg.src = t.banner;
+      $bannerImg.hidden = false;
+    } else if (t.cover) {
+      $bannerImg.src = t.cover;
+      $bannerImg.hidden = false;
+    } else {
+      $bannerImg.hidden = true;
+    }
+
+    // Cover
+    const $cImg = document.getElementById('detail-cover-img');
+    const $cPh = document.getElementById('detail-cover-ph');
+    if (t.cover) {
+      $cImg.src = t.cover;
+      $cImg.hidden = false;
+      $cPh.hidden = true;
+    } else {
+      $cImg.hidden = true;
+      $cPh.textContent = t.name;
+      $cPh.hidden = false;
+    }
+
+    const coversList = (t.volumes || []).filter(v => v.cover);
+    const $badge = document.getElementById('detail-covers-badge');
+    const $galBtn = document.getElementById('detail-gallery-btn');
+    if (coversList.length > 0) {
+      $badge.textContent = `${coversList.length} обл.`;
+      $badge.hidden = false;
+      $galBtn.hidden = false;
+    } else {
+      $badge.hidden = true;
+      $galBtn.hidden = true;
+    }
+
+    document.getElementById('detail-title').textContent = t.name;
+    document.getElementById('detail-orig').textContent = t.original_name || '';
+
+    // Continue / Start reading button
+    const $readBtn = document.getElementById('detail-read-btn');
+    const firstChapter = getNextChapterToRead(t);
+    if (t.last_read) {
+      $readBtn.textContent = `▶ Продолжить · ${t.last_read.name}`;
+    } else if (firstChapter) {
+      $readBtn.textContent = `📖 Начать читать · ${firstChapter.name}`;
+    } else {
+      $readBtn.textContent = 'Глав пока нет';
+    }
+    $readBtn.onclick = () => {
+      const target = getNextChapterToRead(t);
+      if (target) openChapter(target.id);
+    };
+
+    // Meta grid
+    document.getElementById('detail-meta-grid').innerHTML = `
+      <div><div class="meta-item-label">Статус</div><div class="meta-item-val">${escapeHtml(t.status || '—')}</div></div>
+      <div><div class="meta-item-label">Перевод</div><div class="meta-item-val">${escapeHtml(t.translation_status || '—')}</div></div>
+      <div><div class="meta-item-label">Томов</div><div class="meta-item-val">${t.volumes_count}</div></div>
+      <div><div class="meta-item-label">Прочитано</div><div class="meta-item-val">${t.read_count} / ${t.chapters_count}</div></div>
+    `;
+
+    document.getElementById('detail-desc').textContent = t.description || 'Описание пока не добавлено.';
+
+    // Genres & Tags
+    const $gWrap = document.getElementById('detail-genres-wrap');
+    const $gList = document.getElementById('detail-genres');
+    if (t.genres && t.genres.length) {
+      $gList.innerHTML = t.genres.map(g => `<span class="tag-pill genre">${escapeHtml(g)}</span>`).join('');
+      $gWrap.hidden = false;
+    } else {
+      $gWrap.hidden = true;
+    }
+
+    const $tWrap = document.getElementById('detail-tags-wrap');
+    const $tList = document.getElementById('detail-tags');
+    if (t.tags && t.tags.length) {
+      $tList.innerHTML = t.tags.map(g => `<span class="tag-pill"># ${escapeHtml(g)}</span>`).join('');
+      $tWrap.hidden = false;
+    } else {
+      $tWrap.hidden = true;
+    }
+
+    document.getElementById('tab-ch-count').textContent = `(${t.chapters_count})`;
+
+    renderVolumePills();
+    renderChaptersList();
+    setActiveTab('about');
+    showScreen('detail');
+    window.scrollTo(0, 0);
+  }
+
+  function getNextChapterToRead(t) {
+    const all = [];
+    (t.volumes || []).forEach(v => (v.chapters || []).forEach(c => all.push(c)));
+    if (!all.length) return null;
+    if (t.last_read) {
+      const idx = all.findIndex(c => c.id === t.last_read.id);
+      if (idx >= 0 && idx + 1 < all.length) return all[idx + 1];
+      if (idx >= 0) return all[idx];
+    }
+    const unread = all.find(c => !c.is_read);
+    return unread || all[0];
+  }
+
+  function setActiveTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    document.getElementById('pane-about').hidden = tab !== 'about';
+    document.getElementById('pane-chapters').hidden = tab !== 'chapters';
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.addEventListener('click', () => setActiveTab(b.dataset.tab));
+  });
+
+  function renderVolumePills() {
+    const $vp = document.getElementById('vol-pills');
+    $vp.innerHTML = '';
+    const vols = currentTitle ? (currentTitle.volumes || []) : [];
+
+    const allBtn = document.createElement('button');
+    allBtn.className = 'chip' + (currentVolFilter === 'all' ? ' active' : '');
+    allBtn.textContent = 'Все тома';
+    allBtn.onclick = () => { currentVolFilter = 'all'; renderVolumePills(); renderChaptersList(); };
+    $vp.appendChild(allBtn);
+
+    vols.forEach(v => {
+      const btn = document.createElement('button');
+      btn.className = 'chip' + (currentVolFilter === v.id ? ' active' : '');
+      btn.textContent = v.name;
+      btn.onclick = () => { currentVolFilter = v.id; renderVolumePills(); renderChaptersList(); };
+      $vp.appendChild(btn);
+    });
+  }
+
+  function renderChaptersList() {
+    const $list = document.getElementById('chapter-list');
+    $list.innerHTML = '';
+    if (!currentTitle) return;
+
+    let rows = [];
+    (currentTitle.volumes || []).forEach(v => {
+      if (currentVolFilter !== 'all' && v.id !== currentVolFilter) return;
+      (v.chapters || []).forEach(c => rows.push({ volName: v.name, ch: c }));
+    });
+
+    const readCnt = rows.filter(r => r.ch.is_read).length;
+    document.getElementById('ch-progress-label').textContent = `Прочитано: ${readCnt} из ${rows.length}`;
+    document.getElementById('ch-sort-btn').textContent = sortDesc ? '↕ Сначала новые' : '↕ Сначала старые';
+
+    if (sortDesc) rows = rows.slice().reverse();
+
+    if (!rows.length) {
+      $list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px;">Глав пока нет</div>';
+      return;
+    }
+
+    rows.forEach(({ volName, ch }) => {
+      const row = document.createElement('div');
+      row.className = 'chapter-row' + (ch.is_read ? ' is-read' : '');
+
+      const chk = document.createElement('div');
+      chk.className = 'ch-check';
+      chk.textContent = ch.is_read ? '✓' : '';
+      chk.title = 'Отметить прочитанной';
+      chk.onclick = async (e) => {
+        e.stopPropagation();
+        try {
+          const { status, data } = await apiFetch(`/api/toggle_read/${ch.id}`, 'POST');
+          if (status === 200 && data.ok) {
+            ch.is_read = data.is_read;
+            currentTitle.read_count += data.is_read ? 1 : -1;
+            renderChaptersList();
+          }
+        } catch (_) {}
+      };
+
+      const main = document.createElement('div');
+      main.className = 'ch-main';
+      main.innerHTML = `<div class="ch-vol">${escapeHtml(volName)}</div><div class="ch-name">${escapeHtml(ch.name)}</div>`;
+
+      const arrow = document.createElement('div');
+      arrow.className = 'ch-arrow';
+      arrow.textContent = '›';
+
+      row.append(chk, main, arrow);
+      row.onclick = () => openChapter(ch.id);
+      $list.appendChild(row);
+    });
+  }
+
+  // ===== Open Chapter (Live Subscription Check!) =====
+  async function openChapter(chapterId) {
+    pendingChapterId = chapterId;
+    showToast('Открытие главы...');
+    try {
+      const { status, data } = await apiFetch(`/api/chapter/${chapterId}`, 'POST');
+      if (status === 403 || data.subscribed === false) {
+        if (data.channel_url) channelUrl = data.channel_url;
+        $subModal.hidden = false;
+        return;
+      }
+      if (!data.ok) {
+        showToast(data.error || 'Не удалось открыть главу');
+        return;
+      }
+      if (data.reader_url) {
+        window.location.href = data.reader_url;
+      } else if (data.external_url) {
+        if (tg && tg.openLink) tg.openLink(data.external_url);
+        else window.open(data.external_url, '_blank');
+      }
+    } catch (e) {
+      showToast('Ошибка связи с сервером');
+    }
+  }
+
+  // ===== Cover Gallery =====
+  function openGallery() {
+    if (!currentTitle) return;
+    const covers = (currentTitle.volumes || []).filter(v => v.cover);
+    if (!covers.length) return;
+    document.getElementById('gallery-title').textContent = `Обложки — ${currentTitle.name}`;
+    const $gg = document.getElementById('gallery-grid');
+    $gg.innerHTML = '';
+    covers.forEach(v => {
+      const item = document.createElement('div');
+      item.className = 'gallery-item';
+      item.innerHTML = `<img src="${escapeHtml(v.cover)}" alt="${escapeHtml(v.name)}" loading="lazy"><div class="gallery-caption">${escapeHtml(v.name)}</div>`;
+      item.onclick = () => {
+        document.getElementById('lightbox-img').src = v.cover;
+        document.getElementById('lightbox-caption').textContent = `${currentTitle.name} · ${v.name}`;
+        $lightbox.hidden = false;
+      };
+      $gg.appendChild(item);
+    });
+    $galleryModal.hidden = false;
+  }
+
+  // ===== Events =====
+  document.getElementById('brand-btn').onclick = () => {
+    currentTitle = null;
+    sessionStorage.removeItem('gt_open_title_id');
+    showScreen('catalog');
+  };
+  document.getElementById('detail-back-btn').onclick = () => {
+    currentTitle = null;
+    sessionStorage.removeItem('gt_open_title_id');
+    showScreen('catalog');
+  };
+  document.getElementById('detail-cover-box').onclick = openGallery;
+  document.getElementById('detail-gallery-btn').onclick = openGallery;
+  document.getElementById('gallery-close').onclick = () => { $galleryModal.hidden = true; };
+  $galleryModal.onclick = (e) => { if (e.target === $galleryModal) $galleryModal.hidden = true; };
+  $lightbox.onclick = () => { $lightbox.hidden = true; };
+
+  document.getElementById('ch-sort-btn').onclick = () => {
+    sortDesc = !sortDesc;
+    renderChaptersList();
+  };
+
+  $searchInput.addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    renderCatalog();
+  });
+
+  document.getElementById('lock-sub-btn').onclick = openChannel;
+  document.getElementById('lock-check-btn').onclick = loadCatalog;
+  document.getElementById('err-retry-btn').onclick = loadCatalog;
+
+  document.getElementById('sub-modal-go').onclick = openChannel;
+  document.getElementById('sub-modal-check').onclick = async () => {
+    $subModal.hidden = true;
+    if (pendingChapterId) {
+      await openChapter(pendingChapterId);
+    } else {
+      await loadCatalog();
+    }
+  };
+  $subModal.onclick = (e) => { if (e.target === $subModal) $subModal.hidden = true; };
+
+  // Start
+  loadCatalog();
+})();
+</script>
+</body>
+</html>

@@ -161,7 +161,12 @@
             if (tg.BackButton) {
                 tg.BackButton.show();
                 tg.BackButton.onClick(function () {
-                    tg.close();
+                    var p = new URLSearchParams(window.location.search);
+                    if (p.get('from') === 'app' && window.history.length > 1) {
+                        window.history.back();
+                    } else {
+                        tg.close();
+                    }
                 });
             }
         }
